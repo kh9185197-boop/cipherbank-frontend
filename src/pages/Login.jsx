@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../api";
 import Logo from "../components/Logo";
 import PasswordInput from "../components/PasswordInput";
@@ -8,6 +8,7 @@ export default function Login() {
   const [form, setForm] = useState({ identifier: "", password: "" });
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -28,10 +29,11 @@ export default function Login() {
     <div className="card auth">
       <Logo />
       <h2>Welcome back</h2>
+      {location.state?.message && <p className="success">{location.state.message}</p>}
       <form onSubmit={handleSubmit}>
         <label>Username or email</label>
         <input name="identifier" value={form.identifier} onChange={handleChange} />
-        <label>Password</label>
+        <div className="login-password-heading"><label>Password</label><Link className="forgot-password-link" to="/forgot-password">Forgot password?</Link></div>
         <PasswordInput name="password" value={form.password} onChange={handleChange} />
         {error && <p className="error">{error}</p>}
         <button className="full" type="submit">Login</button>

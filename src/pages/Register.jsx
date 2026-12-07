@@ -19,6 +19,7 @@ export default function Register() {
   const [avatar, setAvatar] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const navigate = useNavigate();
 
   const rules = getRules(form.password);
@@ -53,14 +54,19 @@ export default function Register() {
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
+    if (valid && !busy) setShowConfirm(true);
+  };
+
+  const createAccount = async () => {
     setError("");
     setBusy(true);
     try {
       const res = await api.post("/auth/register", { ...form, avatar });
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
+      setShowConfirm(false);
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Cannot reach the server");
@@ -90,6 +96,7 @@ export default function Register() {
         </div>
         <label>Username</label>
         <input name="username" value={form.username} onChange={handleChange} />
+        <p className="muted" style={{ margin: "-6px 0 10px" }}>Needs a letter. Numbers and _ . - are optional.</p>
         <label>Email</label>
         <input name="email" type="email" value={form.email} onChange={handleChange} />
         <label>Password</label>
@@ -115,10 +122,23 @@ export default function Register() {
         )}
         {error && <p className="error">{error}</p>}
         <button className="full" type="submit" disabled={!valid || busy}>
-          {busy ? "Creating account..." : "Create account"}
+          Create account
         </button>
       </form>
       <p className="muted">Have an account? <Link className="link" to="/login">Login</Link></p>
+      {showConfirm && <div className="modal signup-confirm-backdrop" role="presentation">
+        <section className="card signup-confirm" role="dialog" aria-modal="true" aria-labelledby="signup-confirm-title">
+          <div className="signup-confirm-icon">✓</div>
+          <span className="eyebrow">CIPHERBANK ACCOUNT</span>
+          <h2 id="signup-confirm-title">Ready to open your account?</h2>
+          <p className="muted">Please confirm that your details are correct. Your account will be created and your welcome bonus will be credited after you continue.</p>
+          {error && <p className="error">{error}</p>}
+          <div className="signup-confirm-actions">
+            <button type="button" className="ghost" onClick={() => setShowConfirm(false)} disabled={busy}>Review details</button>
+            <button type="button" onClick={createAccount} disabled={busy}>{busy ? "Creating account..." : "Yes, create my account"}</button>
+          </div>
+        </section>
+      </div>}
     </div>
   );
 }
